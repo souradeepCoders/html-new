@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FoodDash - Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #fff7ec;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ff7043;
+    }
+    .user-info {
+      font-size: 14px;
+    }
+    .btn-outline {
+      border: 1px solid #ff7043;
+      background: white;
+      color: #ff7043;
+      border-radius: 20px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .hero {
+      background: #ffe0b2;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14px;
+    }
+    .restaurants {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .card h3 {
+      margin: 0 0 5px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #ffe0b2;
+      margin-right: 5px;
+    }
+    .meta {
+      font-size: 13px;
+      color: #555;
+      margin: 5px 0;
+    }
+    .card button {
+      margin-top: 8px;
+      border: none;
+      background: #ff7043;
+      color: white;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">FoodDash</div>
+  <div class="user-info">
+    <span id="welcome-text"></span>
+    <button class="btn-outline" onclick="signOut()">Sign Out</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Hot food, fast delivery 🔥</h1>
+  <p>Order from your favourite restaurants and get it delivered in 30 minutes.</p>
+</section>
+
+<section>
+  <h2>Popular Near You</h2>
+  <div class="restaurants">
+    <div class="card">
+      <h3>Pizza Planet</h3>
+      <div class="tag">Pizza</div><div class="tag">Italian</div>
+      <div class="meta">⭐ 4.5 · 25–35 min · ₹250 for one</div>
+      <button>View Menu</button>
+    </div>
+
+    <div class="card">
+      <h3>Spice Route</h3>
+      <div class="tag">North Indian</div><div class="tag">Thali</div>
+      <div class="meta">⭐ 4.2 · 20–30 min · ₹200 for one</div>
+      <button>View Menu</button>
+    </div>
+
+    <div class="card">
+      <h3>Noodle House</h3>
+      <div class="tag">Chinese</div><div class="tag">Noodles</div>
+      <div class="meta">⭐ 4.3 · 30–40 min · ₹220 for one</div>
+      <button>View Menu</button>
+    </div>
+
+    <div class="card">
+      <h3>FitBowl</h3>
+      <div class="tag">Healthy</div><div class="tag">Salads</div>
+      <div class="meta">⭐ 4.7 · 15–25 min · ₹280 for one</div>
+      <button>View Menu</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  // On page load, get current user from localStorage
+  const raw = localStorage.getItem("currentUser");
+  const welcomeEl = document.getElementById("welcome-text");
+
+  if (!raw) {
+    // No logged-in user: go back to login page
+    window.location.href = "index.html";
+  } else {
+    const user = JSON.parse(raw);
+    welcomeEl.textContent = "Hi, " + user.name;
+  }
+
+  function signOut() {
+    localStorage.removeItem("currentUser");
+    window.location.href = "index.html";
+  }
+</script>
+
+</body>
+</html>

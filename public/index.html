@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FoodDash - Login / Sign Up</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fef5e7;
+    }
+    .container {
+      background: #fff;
+      padding: 20px 25px;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    h2 { margin-top: 0; text-align: center; }
+    label { display: block; margin: 8px 0 3px; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 5px;
+    }
+    .primary-btn { background: #ff7043; color: white; }
+    .switch {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .switch span {
+      color: #007bff;
+      cursor: pointer;
+    }
+    .message {
+      margin-top: 10px;
+      font-size: 14px;
+      text-align: center;
+    }
+    .message.success { color: green; }
+    .message.error { color: red; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- SIGN UP FORM -->
+    <div id="signup-box">
+      <h2>Create FoodDash Account</h2>
+
+      <label for="signup-name">Name</label>
+      <input type="text" id="signup-name" placeholder="Your name">
+
+      <label for="signup-email">Email</label>
+      <input type="email" id="signup-email" placeholder="you@example.com">
+
+      <label for="signup-password">Password</label>
+      <input type="password" id="signup-password" placeholder="Enter password">
+
+      <button class="primary-btn" onclick="handleSignup()">Sign Up</button>
+
+      <div class="switch">
+        Already have an account?
+        <span onclick="showLogin()">Log In</span>
+      </div>
+
+      <div id="signup-message" class="message"></div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-box" class="hidden">
+      <h2>Welcome Back to FoodDash</h2>
+
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com">
+
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" placeholder="Enter password">
+
+      <button class="primary-btn" onclick="handleLogin()">Log In</button>
+
+      <div class="switch">
+        New here?
+        <span onclick="showSignup()">Create an account</span>
+      </div>
+
+      <div id="login-message" class="message"></div>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = " http://localhost:3000"; // same origin: http://localhost:3000
+
+  // Switch Between Forms
+  function showLogin() {
+    document.getElementById("signup-box").classList.add("hidden");
+    document.getElementById("login-box").classList.remove("hidden");
+    clearMessages();
+  }
+
+  function showSignup() {
+    document.getElementById("login-box").classList.add("hidden");
+    document.getElementById("signup-box").classList.remove("hidden");
+    clearMessages();
+  }
+
+  function clearMessages() {
+    const s = document.getElementById("signup-message");
+    const l = document.getElementById("login-message");
+    s.textContent = "";
+    l.textContent = "";
+    s.className = "message";
+    l.className = "message";
+  }
+
+  // SIGN UP -> POST /api/signup
+  async function handleSignup() {
+    const name = document.getElementById("signup-name").value.trim();
+    const email = document.getElementById("signup-email").value.trim();
+    const password = document.getElementById("signup-password").value;
+
+    const msg = document.getElementById("signup-message");
+
+    if (!name || !email || !password) {
+      msg.textContent = "Please fill all fields.";
+      msg.className = "message error";
+      return;
+    }
+
+    try {
+      const res = await fetch(API_BASE + "/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        msg.textContent = data.message || "Signup failed.";
+        msg.className = "message error";
+        return;
+      }
+
+      msg.textContent = data.message || "Signup successful!";
+      msg.className = "message success";
+
+      // After a moment, switch to login
+      setTimeout(showLogin, 1000);
+    } catch (err) {
+      console.error(err);
+      msg.textContent = "Network/server error.";
+      msg.className = "message error";
+    }
+  }
+
+  // LOGIN -> POST /api/login
+  async function handleLogin() {
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    const msg = document.getElementById("login-message");
+
+    if (!email || !password) {
+      msg.textContent = "Please enter email and password.";
+      msg.className = "message error";
+      return;
+    }
+
+    try {
+      const res = await fetch(API_BASE + "/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        msg.textContent = data.message || "Login failed.";
+        msg.className = "message error";
+        return;
+      }
+
+      // Save current user in localStorage for the home page
+      localStorage.setItem("currentUser", JSON.stringify({
+        name: data.name,
+        email: data.email
+      }));
+
+      msg.textContent = data.message || "Login successful!";
+      msg.className = "message success";
+
+      // Redirect to food home page
+      setTimeout(() => {
+        window.location.href = "home.html";
+      }, 800);
+
+    } catch (err) {
+      console.error(err);
+      msg.textContent = "Network/server error.";
+      msg.className = "message error";
+    }
+  }
+</script>
+
+</body>
+</html>
